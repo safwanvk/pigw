@@ -1,0 +1,73 @@
+services:
+  web:
+    build:
+      context: ./backend
+    container_name: pigw_web
+    env_file:
+      - .env
+    environment:
+      - ROLE=web
+    volumes:
+      - ./pigw-static:/app/static
+      - ./pigw-media:/app/media
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
+  celery:
+    build:
+      context: ./backend
+    container_name: pigw_celery
+    env_file:
+      - .env
+    environment:
+      - ROLE=celery
+    depends_on:
+      web:
+        condition: service_started
+      redis:
+        condition: service_started
+
+  celery-beat:
+    build:
+      context: ./backend
+    container_name: pigw_celery_beat
+    env_file:
+      - .env
+    environment:
+      - ROLE=celery-beat
+    depends_on:
+      web:
+        condition: service_started
+      redis:
+        condition: service_started
+
+  db:
+    image: postgres:16-alpine
+    container_name: pigw_postgres
+    environment:
+      POSTGRES_DB: pigw
+      POSTGRES_PASSWORD: root
+      POSTGRES_USER: postgres
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -d $${POSTGRES_DB} -U $${POSTGRES_USER}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7
+    container_name: pigw_redis
+    healthcheck:
+      test: [ "CMD", "redis-cli", "ping" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_data:
+  minio_data:

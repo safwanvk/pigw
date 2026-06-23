@@ -1,0 +1,37 @@
+services:
+  web:
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app/backend:cached
+      - ./pigw-static:/app/static
+      - ./pigw-media:/app/media
+    environment:
+      DJANGO_SETTINGS_MODULE: pigw.settings.dev
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://127.0.0.1:8000/health/ || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  celery:
+    volumes:
+      - ./backend:/app/backend:cached
+    environment:
+      DJANGO_SETTINGS_MODULE: pigw.settings.dev
+
+  celery-beat:
+    volumes:
+      - ./backend:/app/backend:cached
+    environment:
+      DJANGO_SETTINGS_MODULE: pigw.settings.dev
+
+  adminer:
+    image: adminer:latest
+    container_name: pigw_adminer
+    restart: always
+    ports:
+      - "8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
