@@ -41,3 +41,9 @@ CONTENT_SECURITY_POLICY = {
 }
 
 ALLOWED_HOSTS = ["*"]
+
+API_INTAKE_KEY = config("API_INTAKE_KEY", default="dev-intake-key")
+PHI_ENCRYPTION_KEY = config(
+    "PHI_ENCRYPTION_KEY",
+    default="hI9p10MvpCv8pPZR3DrDKeFgRRo8MEwhcxH--JfFH58=",
+)

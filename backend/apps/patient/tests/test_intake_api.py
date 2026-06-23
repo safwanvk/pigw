@@ -39,3 +39,31 @@ def test_intake_invalid_api_key(api_client):
         HTTP_X_API_KEY="wrong-key",
     )
     assert response.status_code == 403
+
+
+@pytest.mark.django_db
+def test_intake_rejects_under_eighteen(api_client):
+    payload = {**SAMPLE_PATIENT, "birthDate": "2010-01-01"}
+    response = api_client.post(
+        "/api/v1/patient-intake/",
+        payload,
+        format="json",
+        HTTP_X_API_KEY="test-intake-key",
+    )
+    assert response.status_code == 400
+    assert "birthDate" in response.data
+    assert PatientRecord.objects.count() == 0
+
+
+@pytest.mark.django_db
+def test_intake_rejects_invalid_resource_type(api_client):
+    payload = {**SAMPLE_PATIENT, "resourceType": "Observation"}
+    response = api_client.post(
+        "/api/v1/patient-intake/",
+        payload,
+        format="json",
+        HTTP_X_API_KEY="test-intake-key",
+    )
+    assert response.status_code == 400
+    assert "resourceType" in response.data
+    assert PatientRecord.objects.count() == 0

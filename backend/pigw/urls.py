@@ -15,12 +15,14 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 from django.contrib import admin
-from django.urls import path, include
+from django.urls import include, path
+from rest_framework_simplejwt.views import TokenObtainPairView
+
 from pigw.health import health_check
 
 urlpatterns = [
-    path('admin/', admin.site.urls),
-    path("health/", health_check, name="health_check"),
+    path("health/", health_check, name="health"),
+    path("admin/", admin.site.urls),
+    path("api/v1/auth/token/", TokenObtainPairView.as_view(), name="token_obtain_pair"),
     path("api/v1/", include("apps.patient.interfaces.urls.v1")),
-    path("token/", include("rest_framework.urls")),
 ]
