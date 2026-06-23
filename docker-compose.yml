@@ -8,8 +8,8 @@ services:
     environment:
       - ROLE=web
     volumes:
-      - ./pigw-static:/app/static
-      - ./pigw-media:/app/media
+      - ./pigw-static:/app/backend/static
+      - ./pigw-media:/app/backend/media
     depends_on:
       db:
         condition: service_healthy

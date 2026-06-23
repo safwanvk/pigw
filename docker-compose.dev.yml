@@ -4,8 +4,8 @@ services:
       - "8000:8000"
     volumes:
       - ./backend:/app/backend:cached
-      - ./pigw-static:/app/static
-      - ./pigw-media:/app/media
+      - ./pigw-static:/app/backend/static
+      - ./pigw-media:/app/backend/media
     environment:
       DJANGO_SETTINGS_MODULE: pigw.settings.dev
     healthcheck:
