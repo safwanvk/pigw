@@ -1,11 +1,8 @@
 from datetime import date
 
-from django.db import transaction
-
 from apps.patient.application.fhir import parse_identifiers, parse_name, parse_phone
 from apps.patient.application.validators import PatientValidationError, validate_patient_payload
 from apps.patient.infra.models import PatientRecord
-from apps.patient.infra.tasks import send_welcome_email
 
 
 def create_patient(payload: dict) -> PatientRecord:
@@ -31,7 +28,4 @@ def create_patient(payload: dict) -> PatientRecord:
     )
     record.save()
 
-    transaction.on_commit(
-        lambda: send_welcome_email.delay(str(record.id))
-    )
     return record
