@@ -7,7 +7,7 @@ from celery.schedules import crontab
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
-SECRET_KEY = config("SECRET_KEY")
+SECRET_KEY = config("SECRET_KEY", default="django-insecure-dev-only-change-in-production")
 
 ALLOWED_HOSTS = config(
     "ALLOWED_HOSTS", default="*", cast=lambda v: [s.strip() for s in v.split(",")]
@@ -153,7 +153,6 @@ REST_FRAMEWORK = {
         "v1",
     ],
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
-    "EXCEPTION_HANDLER": "apps.yf_core.exceptions.custom_exception_handler",
     "NON_FIELD_ERRORS_KEY": "non_field_errors",
 }
 
@@ -225,19 +224,22 @@ CHANNEL_LAYERS = {
     },
 }
 
-EMAIL_BACKEND = "apps.yf_core.email_backends.DynamicEmailBackend"
+EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 
 # ============================================================
 # STORAGE CONFIGURATION
 # ============================================================
 STORAGES = {
     "default": {
-        "BACKEND": "apps.yf_core.storage.backends.DynamicS3Storage",
+        "BACKEND": "django.core.files.storage.FileSystemStorage",
     },
     "staticfiles": {
         "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
     },
 }
+
+API_INTAKE_KEY = config("API_INTAKE_KEY", default="")
+PHI_ENCRYPTION_KEY = config("PHI_ENCRYPTION_KEY", default="")
 
 ADMIN_URL = config("ADMIN_URL", default="admin/")
 
@@ -324,16 +326,6 @@ LOGGING = {
             "handlers": ["console"],
             "level": "INFO",
             "propagate": True,
-        },
-        "apps.yf_document.tasks": {
-            "handlers": ["console"],
-            "level": "INFO",
-            "propagate": False,
-        },
-        "DEBUG_LOG": {  # Used by apps.yf_hr.tasks.leave_sla
-            "handlers": ["console"],
-            "level": "INFO",
-            "propagate": False,
         },
     },
 }
