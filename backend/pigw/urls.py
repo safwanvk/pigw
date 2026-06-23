@@ -20,6 +20,7 @@ from pigw.health import health_check
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path("health/", health_check, name="health_check"),  # Health check endpoint
-    path("api/v1/", include("apps.patient.interfaces.urls.v1")),  # Include patient app URLs
+    path("health/", health_check, name="health_check"),
+    path("api/v1/", include("apps.patient.interfaces.urls.v1")),
+    path("token/", include("rest_framework.urls")),
 ]
